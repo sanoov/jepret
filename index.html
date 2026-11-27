@@ -31,6 +31,8 @@
 <meta name="apple-mobile-web-app-title" content="Jepret">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Mono:wght@400;500&family=Pacifico&family=Bungee&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -187,7 +189,7 @@
 <body>
 <header>
   <h1>Jepret<span>.</span></h1>
-  <p class="tagline">Empat jepretan, satu strip photobox, langsung download. Foto sendirian diproses di browsermu. Di ruang bareng, foto hanya diteruskan ke anggota ruang dan tidak disimpan di server.<small>v0.6 · siap dibagikan</small></p>
+  <p class="tagline">Empat jepretan, satu strip photobox, langsung download. Foto sendirian diproses di browsermu. Di ruang bareng, foto hanya diteruskan ke anggota ruang dan tidak disimpan di server.<small>v0.7 · statistik anonim</small></p>
 </header>
 
 <main>
@@ -405,7 +407,7 @@
   </section>
 </main>
 
-<footer>Jepret. — prototipe photobox. Kamera hanya aktif di halaman ini dan mati saat halaman ditutup.</footer>
+<footer>Jepret. — prototipe photobox. Kamera hanya aktif di halaman ini dan mati saat halaman ditutup. Jepret mencatat statistik anonim (misalnya jumlah download) tanpa nama, foto, atau data pribadi.</footer>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -470,7 +472,7 @@ function grab(i){
 async function runSequence(){
   busy=true; setButtons(); const n=count();
   for(let i=0;i<n;i++){ $('#shotno').textContent='jepretan '+(i+1)+' / '+n; await countdown(); grab(i); await wait(700); }
-  $('#shotno').textContent='selesai'; setStatus('Selesai! Pilih tema & stiker, lalu download.'); busy=false; setButtons();
+  $('#shotno').textContent='selesai'; setStatus('Selesai! Pilih tema & stiker, lalu download.'); busy=false; setButtons(); track('shoot_solo',{layout:state.layout});
 }
 async function retake(i){
   if(busy) return;
@@ -489,7 +491,7 @@ $('#file').onchange = async e=>{
     let slot=uploadTarget; if(slot===null){ slot=state.shots.slice(0,count()).findIndex(s=>!s); if(slot<0) slot=0; }
     state.shots[slot]=img; uploadTarget=null; roomShare(slot);
   }
-  setStatus('Foto ditambahkan. Klik thumbnail untuk menggantinya.'); refresh();
+  setStatus('Foto ditambahkan. Klik thumbnail untuk menggantinya.'); refresh(); track('upload',{n:files.length});
 };
 
 /* ---------- helpers ---------- */
@@ -936,7 +938,7 @@ async function makeVideo(){
   const type=(rec.mimeType||mime||'video/webm').split(';')[0], ext=type.includes('mp4')?'mp4':'webm', blob=new Blob(chunks,{type}), url=URL.createObjectURL(blob);
   box.innerHTML=''; const v=document.createElement('video'); v.src=url; v.controls=true; v.muted=true; v.loop=true; v.playsInline=true; v.autoplay=true; box.appendChild(v);
   box.appendChild(dlLink(url,'jepret-story.'+ext,'Download video ('+ext.toUpperCase()+', '+(blob.size/1048576).toFixed(1)+' MB)'));
-  animMsg(ext==='webm'?'Video jadi (format WebM). Kalau aplikasi menolak, buka di Safari atau Chrome terbaru untuk dapat MP4.':'Video jadi! Siap diunggah ke Story.');
+  track('video',{format:ext,theme:state.theme}); animMsg(ext==='webm'?'Video jadi (format WebM). Kalau aplikasi menolak, buka di Safari atau Chrome terbaru untuk dapat MP4.':'Video jadi! Siap diunggah ke Story.');
   animBusy(false);
 }
 
@@ -962,7 +964,7 @@ async function makeGif(){
     const blob=new Blob([encodeGIF(W,H,pal.colors,enc)],{type:'image/gif'}), url=URL.createObjectURL(blob), box=$('#animOut');
     box.innerHTML=''; const img=document.createElement('img'); img.src=url; img.alt='GIF photobox'; box.appendChild(img);
     box.appendChild(dlLink(url,'jepret.gif','Download GIF ('+(blob.size/1048576).toFixed(1)+' MB)'));
-    animMsg('GIF jadi! Bisa dikirim lewat WhatsApp atau dipakai di Story.');
+    animMsg('GIF jadi! Bisa dikirim lewat WhatsApp atau dipakai di Story.'); track('gif',{theme:state.theme});
   }catch(e){ animMsg('Gagal membuat GIF: '+(e.message||e.name)); }
   animBusy(false);
 }
@@ -1092,14 +1094,14 @@ async function runRoomSequence(p){
 $('#startRoom').onclick=()=>{
   if(!room.ch||!isHost()) return;
   const payload={order:room.members.slice(0,MAX_MEMBERS).map(m=>m.id),layout:state.layout};
-  room.ch.send({type:'broadcast',event:'start',payload}); runRoomSequence(payload);
+  room.ch.send({type:'broadcast',event:'start',payload}); runRoomSequence(payload); track('room_start',{members:payload.order.length,layout:state.layout});
 };
-$('#mkRoom').onclick=()=>joinRoom(newCode());
-$('#joinRoom').onclick=()=>joinRoom($('#roomCode').value);
+$('#mkRoom').onclick=()=>{ track('room_create'); joinRoom(newCode()); };
+$('#joinRoom').onclick=()=>{ track('room_join',{invited:new URLSearchParams(location.search).has('r')}); joinRoom($('#roomCode').value); };
 $('#roomCode').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(e.target.value); });
 $('#leaveRoom').onclick=()=>leaveRoom(false);
 $('#copyLink').onclick=async()=>{ try{ await navigator.clipboard.writeText(roomLink()); roomMsg('Link disalin. Tempel di grup WhatsApp.'); }catch(_){ roomMsg('Tidak bisa menyalin otomatis. Linknya: '+roomLink()); } };
-$('#waShare').onclick=()=>{ window.open('https://wa.me/?text='+encodeURIComponent('Foto bareng di Jepret yuk! Masuk ke ruang '+room.code+': '+roomLink()),'_blank'); };
+$('#waShare').onclick=()=>{ track('share_wa'); window.open('https://wa.me/?text='+encodeURIComponent('Foto bareng di Jepret yuk! Masuk ke ruang '+room.code+': '+roomLink()),'_blank'); };
 $('#go').addEventListener('click',()=>setTimeout(updateCamPresence,1500));
 window.addEventListener('beforeunload',()=>{ if(room.ch) try{ room.ch.untrack(); }catch(_){} });
 (function autoJoin(){ const c=new URLSearchParams(location.search).get('r'); if(c){ $('#roomCode').value=c.toUpperCase(); roomMsg('Kamu diundang ke ruang '+c.toUpperCase()+'. Isi nama, lalu tekan Gabung.'); $('#myName').focus(); } })();
@@ -1141,11 +1143,23 @@ $('#mirror').onchange=e=>{ state.mirror=e.target.checked; stage.classList.toggle
 $('#save').onclick=()=>{
   compose(false);
   out.toBlob(blob=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='jepret-photobox.png'; document.body.appendChild(a); a.click(); a.remove();
-    setStatus('Strip disimpan sebagai jepret-photobox.png'); compose(); },'image/png');
+    setStatus('Strip disimpan sebagai jepret-photobox.png'); compose(); track('download_png',{layout:state.layout,theme:state.theme,filter:state.filter,stickers:state.stickers.length,room:!!room.code}); },'image/png');
 };
 
 renderThemes(); renderStickerPanels(); refresh();
 if(document.fonts){ Promise.all([document.fonts.load('800 50px "Bricolage Grotesque"'), document.fonts.load('500 20px "DM Mono"'), document.fonts.load('400 40px "Pacifico"'), document.fonts.load('400 40px "Bungee"'), document.fonts.load('700 40px "Caveat"')]).then(()=>{ renderThemes(); const all=$('#stkAll'); all.innerHTML=''; renderStickerPanels(); state.stickers.forEach(s=>{ if(typeof s.k==='object'&&s.k.type==='text') s.k.canvas=textCanvas(s.k.spec); }); render(); }).catch(()=>{}); }
+
+/* ---------- statistik anonim (Supabase) ---------- */
+const STAT_SESSION=(()=>{ try{ let s=sessionStorage.getItem('jepret-s'); if(!s){ s=Math.random().toString(36).slice(2,12)+Date.now().toString(36); sessionStorage.setItem('jepret-s',s); } return s; }catch(_){ return Math.random().toString(36).slice(2,12); } })();
+function track(event,meta){
+  try{
+    if(/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:') return;
+    const body={event, session:STAT_SESSION, meta:meta||null};
+    if(event==='visit') body.meta={ref:(document.referrer?new URL(document.referrer).hostname:'langsung'), invited:new URLSearchParams(location.search).has('r'), mobile:/Mobi|Android|iPhone|iPad/.test(navigator.userAgent), standalone:matchMedia('(display-mode: standalone)').matches};
+    fetch(SUPA_URL+'/rest/v1/jepret_events',{method:'POST',keepalive:true,headers:{'apikey':SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(body)}).catch(()=>{});
+  }catch(_){}
+}
+(function(){ try{ if(!sessionStorage.getItem('jepret-v')){ sessionStorage.setItem('jepret-v','1'); track('visit'); } }catch(_){ track('visit'); } })();
 </script>
 </body>
 </html>
