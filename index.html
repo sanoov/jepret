@@ -121,9 +121,9 @@
   #stage.live .idle{display:none}
   #shotLabel{position:absolute;top:14px;left:14px;background:rgba(59,43,58,.7);color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:999px;display:none}
   #stage.live #shotLabel{display:block}
-  #count{position:absolute;inset:0;display:none;place-items:center;font-family:var(--page-disp);font-size:clamp(110px,24vw,230px);color:#fff;text-shadow:0 5px 0 var(--page-pink)}
+  #count{z-index:4;position:absolute;inset:0;display:none;place-items:center;font-family:var(--page-disp);font-size:clamp(110px,24vw,230px);color:#fff;text-shadow:0 5px 0 var(--page-pink)}
   #count.on{display:grid}
-  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  #flash{z-index:5;position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
   #flash.go{animation:flash .35s ease-out}
   @keyframes flash{from{opacity:.95}to{opacity:0}}
   .controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:16px}
@@ -240,6 +240,28 @@
   .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--page-ink);color:#fff;border-radius:999px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px;box-shadow:0 10px 26px rgba(59,43,58,.3);max-width:calc(100% - 24px)}
   .toast[hidden]{display:none}
   .toast button{border:0;background:var(--page-pink);color:var(--page-ink);font-family:var(--page-disp);font-size:15px;padding:7px 14px;border-radius:999px;cursor:pointer}
+  .friends{position:absolute;left:10px;right:10px;bottom:10px;display:none;gap:8px;z-index:2;pointer-events:none}
+  body.inroom .friends{display:flex}
+  .ftile{position:relative;width:clamp(72px,23%,150px);border-radius:12px;overflow:hidden;border:2px solid #fff;background:#2a1f29;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+  .ftile canvas{display:block;width:100%;height:auto;aspect-ratio:var(--ar);background:#2a1f29}
+  .fname{position:absolute;left:0;right:0;bottom:0;background:rgba(59,43,58,.78);color:#fff;font-weight:800;font-size:11px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .foff{position:absolute;inset:0 0 18px 0;display:none;place-items:center;color:#f1e3ea;font-weight:800;font-size:11px;text-align:center;padding:4px;background:rgba(42,31,41,.82)}
+  .ftile.stale .foff{display:grid}
+  .ftile.got{animation:got .7s ease-out}
+  @keyframes got{0%{box-shadow:0 0 0 0 rgba(255,122,162,.95)}100%{box-shadow:0 0 0 16px rgba(255,122,162,0)}}
+  .react-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+  .rfloat{position:absolute;bottom:10%;display:grid;justify-items:center;gap:2px;animation:rise 2.7s ease-out forwards}
+  .rfloat canvas{width:78px;height:auto}
+  .rfloat span{color:#fff;font-weight:800;font-size:12px;background:rgba(59,43,58,.65);padding:1px 8px;border-radius:999px}
+  @keyframes rise{0%{transform:translateY(24px) scale(.6);opacity:0}14%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-260px) scale(1.05);opacity:0}}
+  .rb-live{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .reacts{display:flex;gap:6px;flex-wrap:wrap}
+  .rbtn{border:1.5px solid var(--page-line);background:#fff;border-radius:14px;padding:3px 6px;height:50px;cursor:pointer;display:grid;place-items:center;transition:transform .1s ease}
+  .rbtn:hover{border-color:var(--page-pink)}
+  .rbtn:active{transform:scale(.9)}
+  .rbtn:focus-visible{outline:3px solid var(--page-pink);outline-offset:2px}
+  .rbtn canvas{height:40px;width:auto;display:block}
+  @media (prefers-reduced-motion:reduce){.rfloat{animation-duration:1.4s}.ftile.got{animation:none}}
   footer{max-width:1180px;margin:0 auto;padding:16px clamp(12px,3vw,24px) 32px;border-top:1.5px solid var(--page-line);font-size:13px;color:var(--page-mute)}
   @media (prefers-reduced-motion:reduce){#flash.go{animation:none}.btn,.shutter{transition:none}}
 </style>
@@ -276,6 +298,7 @@
         <div class="roomBar" id="roomBar">
           <div class="rb-head"><strong>Ruang <span id="rbCode"></span></strong><span id="rbCount"></span></div>
           <ul class="rb-list" id="rbMembers"></ul>
+          <div class="rb-live"><div class="reacts" id="reacts" aria-label="Kirim reaksi ke teman"></div><label class="check"><input type="checkbox" id="liveSend" checked> Kirim preview kameraku</label></div>
           <div class="rb-act"><button class="btn primary" id="startRoom" type="button">Mulai jepret bareng</button></div>
           <p class="status left" id="rbMsg"></p>
         </div>
@@ -283,6 +306,8 @@
           <video id="cam" playsinline muted></video>
           <canvas id="live" aria-hidden="true"></canvas>
           <div class="idle"><strong>Kamera belum nyala</strong><p id="camMsg">Izinkan akses kamera saat diminta, atau upload foto dari galeri.</p><button class="btn primary" id="camOn" type="button">Nyalakan kamera</button></div>
+          <div class="friends" id="friends" aria-label="Kamera teman"></div>
+          <div class="react-layer" id="reactLayer" aria-hidden="true"></div>
           <span id="shotLabel">siap</span>
           <div id="count"></div>
           <div id="flash"></div>
@@ -428,7 +453,7 @@
   </section>
 </main>
 
-<footer>Jepret. · Kamera hanya aktif di halaman ini dan mati saat halaman ditutup. Foto sendirian diproses di HP-mu. Di ruang bareng, foto hanya diteruskan ke anggota ruang dan tidak disimpan di server. Jepret mencatat statistik anonim tanpa nama, foto, atau data pribadi.</footer>
+<footer>Jepret. · Kamera hanya aktif di halaman ini dan mati saat halaman ditutup. Foto sendirian diproses di HP-mu. Di ruang bareng, foto dan preview kamera hanya diteruskan ke anggota ruang dan tidak disimpan di server. Jepret mencatat statistik anonim tanpa nama, foto, atau data pribadi.</footer>
 
 <div class="sheet" id="viewer" hidden>
   <div class="sheet-in viewer-in" role="dialog" aria-modal="true" aria-label="Lihat hasil">
@@ -447,7 +472,8 @@
       <button class="round small" id="sheetClose" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="roomOff">
-      <p class="lead" style="margin:0">Buat ruang, kirim linknya ke teman, lalu semua HP menghitung mundur bersamaan. Maksimal 4 orang.</p>
+      <p class="lead" style="margin:0">Buat ruang, kirim linknya ke teman, lalu kalian bisa saling lihat kamera dan menghitung mundur bersamaan. Maksimal 4 orang.</p>
+      <p class="hint">Saat di ruang, preview kecil kameramu dikirim ke anggota ruang beberapa kali per detik. Tidak direkam dan tidak disimpan di server, dan bisa dimatikan kapan saja.</p>
       <div><label class="lbl" for="myName">Nama kamu</label><input type="text" id="myName" maxlength="16" placeholder="mis. Sanoo"></div>
       <button class="btn primary wide" id="mkRoom" type="button">Buat ruang</button>
       <p class="or">atau gabung ke ruang teman</p>
@@ -1657,7 +1683,7 @@ function setCount(n,remote){
   if(!remote) st.countTouched=true;
   st.count=n; if(st.target!=null&&st.target>=n) st.target=null;
   renderCount(); renderFrames(); refreshShots(); if(st.screen==='decorate') compose();
-  if(room.code&&room.members.length) renderMembers();
+  if(room.code&&room.members.length){ renderMembers(); lvLabels(); }
   if(!remote) broadcastFrame();
 }
 
@@ -1690,7 +1716,7 @@ function syncPresetUI(){ $$('.pcard').forEach(b=>b.setAttribute('aria-pressed',S
 function updateThumbs(){ thumbSrc=grabThumbSrc(); Object.keys(PTHUMB).forEach(k=>delete PTHUMB[k]);
   $$('.pcard').forEach(b=>{ const c=b.querySelector('canvas'); if(!c) return; const t=presetThumb(b.dataset.id); const x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height); x.drawImage(t,0,0); }); }
 let heavyT=0;
-function scheduleHeavy(){ clearTimeout(heavyT); heavyT=setTimeout(()=>{ refreshShots(); if(st.screen==='decorate') compose(); },160); }
+function scheduleHeavy(){ clearTimeout(heavyT); heavyT=setTimeout(()=>{ refreshShots(); if(st.screen==='decorate') compose(); if(room.code) lvRedraw(); },160); }
 function setFilter(v){ st.filter=v; syncPresetUI(); scheduleHeavy(); }
 
 /* ---------- preview kamera langsung ---------- */
@@ -2004,6 +2030,62 @@ async function makeGif(){
 $('#mkVid').onclick=makeVideo; $('#mkGif').onclick=makeGif;
 
 /* ---------- foto bareng jarak jauh (Supabase Realtime) ---------- */
+/* ---------- preview kamera teman & reaksi (tahap 3) ---------- */
+const LV={peers:new Map(),timer:0,last:0,act:Date.now(),send:true,cap:null,lastReact:0,sent:0};
+function lvFps(){
+  const n=room.members.length;
+  if(n<2||!stream||!LV.send||st.screen!=='shoot'||document.visibilityState==='hidden') return 0;
+  let f=n<=2?2:(n===3?1.5:1);
+  if(!room.running&&Date.now()-LV.act>120000) f=0.5;
+  return f;
+}
+function lvTick(){
+  if(!room.ch) return; const f=lvFps(); if(!f||!video.videoWidth) return;
+  const now=performance.now(); if(now-LV.last<1000/f) return; LV.last=now;
+  const c=LV.cap||(LV.cap=mk(160,120)), x=c.getContext('2d');
+  x.save(); x.setTransform(1,0,0,1,0,0); if(st.facing==='user'&&st.mirror){ x.translate(160,0); x.scale(-1,1); } drawCover(x,video,0,0,160,120); x.restore();
+  let d; try{ d=c.toDataURL('image/jpeg',.5); }catch(_){ return; }
+  try{ room.ch.send({type:'broadcast',event:'live',payload:{from:myId,d}}); LV.sent++; }catch(_){}
+}
+function lvStale(){ const now=Date.now(); LV.peers.forEach(p=>p.el.classList.toggle('stale',now-p.t>4500)); }
+function lvStart(){ if(!LV.timer) LV.timer=setInterval(()=>{ lvTick(); lvStale(); },250); }
+function lvStop(){ clearInterval(LV.timer); LV.timer=0; LV.peers.forEach(p=>p.el.remove()); LV.peers.clear(); }
+function peerTile(id){
+  let p=LV.peers.get(id); if(p) return p;
+  const el=document.createElement('div'); el.className='ftile stale';
+  const c=document.createElement('canvas'), nm=document.createElement('span'), off=document.createElement('span');
+  nm.className='fname'; off.className='foff'; off.textContent='kamera belum nyala';
+  el.append(c,nm,off); $('#friends').appendChild(el); p={el,c,nm,img:null,t:0}; LV.peers.set(id,p); return p;
+}
+function drawPeer(p){ if(!p.img) return; const ar=LF().ar, w=176, h=Math.round(w/ar); if(p.c.width!==w||p.c.height!==h){ p.c.width=w; p.c.height=h; } const x=p.c.getContext('2d'); drawCover(x,p.img,0,0,w,h); applyPreset(x,w,h,st.filter,st.amt); }
+async function recvLive(pl){
+  if(!pl||pl.from===myId||typeof pl.d!=='string'||!pl.d.startsWith('data:image/jpeg')||pl.d.length>60000) return;
+  if(!room.members.some(m=>m.id===pl.from)) return;
+  const img=new Image(); img.src=pl.d; try{ await img.decode(); }catch(_){ return; }
+  const p=peerTile(pl.from); p.img=img; p.t=Date.now(); drawPeer(p); p.el.classList.remove('stale');
+}
+function lvLabels(){ const plan=slotPlan(); room.members.forEach(m=>{ if(m.id===myId) return; const p=LV.peers.get(m.id); if(!p) return; const sl=slotsFor(m.id,plan).map(x=>x+1).join(', '); p.nm.textContent=esc(m.name)+(sl?' · foto '+sl:''); }); }
+function pruneLive(){
+  const ids=new Set(room.members.map(m=>m.id));
+  LV.peers.forEach((p,id)=>{ if(!ids.has(id)){ p.el.remove(); LV.peers.delete(id); } });
+  room.members.forEach(m=>{ if(m.id!==myId) peerTile(m.id); }); lvLabels();
+}
+function lvRedraw(){ LV.peers.forEach(drawPeer); }
+function flashPeer(id){ const p=LV.peers.get(id); if(!p) return; p.el.classList.remove('got'); void p.el.offsetWidth; p.el.classList.add('got'); }
+const REACTS=['heart','smiley','sparkle','salting'];
+function reactCanvas(k,s,rot){ const h=halfSize(k), W=LABELS[k]?Math.round(h.hw*2*s+16):Math.round(124*s), H=Math.round(132*s), c=mk(W,H); drawSticker(c.getContext('2d'),k,W/2,H/2,s,rot||0); return c; }
+function reactBtns(){ const w=$('#reacts'); w.innerHTML=''; REACTS.forEach(k=>{ const b=document.createElement('button'); b.type='button'; b.className='rbtn'; b.setAttribute('aria-label','Kirim reaksi '+(LABELS[k]?LABELS[k].text:NAMES[k]));
+  b.appendChild(reactCanvas(k,.62)); b.onclick=()=>sendReact(k); w.appendChild(b); }); }
+function floatReact(k,name){
+  if(!REACTS.includes(k)) return; const layer=$('#reactLayer'); if(layer.childElementCount>12) layer.firstChild.remove();
+  const el=document.createElement('div'); el.className='rfloat'; el.style.left=(8+Math.random()*72)+'%';
+  el.appendChild(reactCanvas(k,.8,(Math.random()-.5)*30)); const n=document.createElement('span'); n.textContent=esc(name); el.appendChild(n);
+  layer.appendChild(el); setTimeout(()=>el.remove(),2700);
+}
+function sendReact(k){ const now=Date.now(); if(now-LV.lastReact<450) return; LV.lastReact=now; LV.act=now; floatReact(k,myName()); if(room.ch) try{ room.ch.send({type:'broadcast',event:'react',payload:{k,from:myId,name:myName()}}); }catch(_){} }
+document.addEventListener('pointerdown',()=>{ LV.act=Date.now(); },{passive:true});
+$('#liveSend').onchange=e=>{ LV.send=e.target.checked; roomMsg(LV.send?'Preview kameramu dikirim lagi ke teman.':'Preview kameramu tidak dikirim. Foto hasil jepretan tetap terkirim.'); };
+
 const myId=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());
 const esc=s=>String(s||'').slice(0,16);
 function roomMsg(t,err){ ['#roomMsg','#rbMsg'].forEach(s=>{ const el=$(s); el.textContent=t; el.classList.toggle('err',!!err); }); }
@@ -2035,11 +2117,13 @@ async function joinRoom(code){
   ch.on('presence',{event:'join'},({newPresences})=>{ if(isHost()&&newPresences.some(p=>p.id!==myId)) setTimeout(resendAll,600); });
   ch.on('broadcast',{event:'start'},({payload})=>runRoomSequence(payload));
   ch.on('broadcast',{event:'shot'},({payload})=>receiveShot(payload));
+  ch.on('broadcast',{event:'live'},({payload})=>recvLive(payload));
+  ch.on('broadcast',{event:'react'},({payload})=>{ if(payload&&payload.from!==myId) floatReact(payload.k,payload.name||''); });
   ch.on('broadcast',{event:'frame'},({payload})=>{ if(!payload||isHost()) return; const F=FRAMES.find(f=>f.id===payload.id); if(F&&F!==st.frame){ selectFrame(F,true); roomMsg('Frame diganti ke '+F.name+' oleh pembuat ruang.'); } if(payload.count&&payload.count!==slotsN()){ setCount(payload.count,true); roomMsg('Pembuat ruang memilih '+payload.count+' foto.'); } });
   ch.subscribe(async s=>{
     if(s==='SUBSCRIBED'){
       await ch.track({id:myId,name:myName(),joinedAt:room.joinedAt,cam:!!stream});
-      document.body.classList.add('inroom'); $('#codeShow').textContent=code; $('#rbCode').textContent=code;
+      document.body.classList.add('inroom'); lvStart(); LV.act=Date.now(); $('#codeShow').textContent=code; $('#rbCode').textContent=code;
       history.replaceState(null,'',location.pathname+'?r='+code); updateRoomBtn();
       roomMsg('Tersambung. Bagikan link ke teman, lalu buka kamera.');
     } else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){ roomMsg('Gagal tersambung ke ruang ('+s+'). Cek internet, lalu coba lagi.',true); }
@@ -2047,7 +2131,7 @@ async function joinRoom(code){
 }
 async function leaveRoom(silent){
   if(room.ch){ try{ await room.ch.untrack(); await room.client.removeChannel(room.ch); }catch(_){} }
-  room.ch=null; room.code=null; room.members=[]; document.body.classList.remove('inroom'); updateRoomBtn();
+  room.ch=null; room.code=null; room.members=[]; lvStop(); document.body.classList.remove('inroom'); updateRoomBtn();
   history.replaceState(null,'',location.pathname);
   if(!silent) roomMsg('Kamu keluar dari ruang. Foto yang sudah ada tetap tersimpan di halaman ini.');
 }
@@ -2059,7 +2143,7 @@ function onPresence(){
   room.members=list;
   if(isHost()&&!st.countTouched&&!room.running){ const m=Math.min(MAX_MEMBERS,list.length); if(m>=2&&slotsN()!==m){ st.count=m; renderCount(); renderFrames(); refreshShots(); if(st.screen==='decorate') compose(); broadcastFrame(); } }
   if(list.findIndex(m=>m.id===myId)>=MAX_MEMBERS){ leaveRoom(true); roomMsg('Ruang sudah penuh (maksimal '+MAX_MEMBERS+' orang).',true); return; }
-  renderMembers();
+  renderMembers(); pruneLive();
 }
 function slotPlan(){ const m=room.members.slice(0,MAX_MEMBERS), n=slotsN(); return {m,n,rounds:Math.ceil(n/Math.max(1,m.length))}; }
 function slotsFor(id,plan){ const i=plan.m.findIndex(x=>x.id===id), r=[]; if(i<0) return r; for(let k=0;k<plan.rounds;k++){ const s=k*plan.m.length+i; if(s<plan.n) r.push(s); } return r; }
@@ -2093,13 +2177,14 @@ async function receiveShot(p){
   const img=new Image(); img.src=p.data; try{ await img.decode(); }catch(_){ return; }
   room.applying=true; st.shots[p.slot]=img; st.sess++; room.applying=false; refreshShots();
   if(st.screen==='decorate') compose();
+  flashPeer(p.from);
   if(!room.running) roomMsg('Foto '+(p.slot+1)+' dari '+esc(p.name)+' masuk.');
 }
 async function runRoomSequence(p){
   if(room.running||busy) return;
   const F=p&&FRAMES.find(f=>f.id===p.frame); if(F&&F!==st.frame) selectFrame(F,true);
   if(p&&p.count&&p.count!==slotsN()) setCount(p.count,true);
-  room.running=true; closeSheet(); if(st.screen!=='shoot') go('shoot'); renderMembers();
+  room.running=true; LV.act=Date.now(); closeSheet(); if(st.screen!=='shoot') go('shoot'); renderMembers();
   if(!stream){ roomMsg('Menyalakan kamera…'); const ok=await startCam(); if(!ok) roomMsg('Kameramu tidak menyala, jadi slotmu kosong. Kamu bisa upload foto ke slotmu nanti.',true); }
   const plan={m:(p&&p.order||[]).map(id=>({id})),n:slotsN()}; plan.rounds=Math.ceil(plan.n/Math.max(1,plan.m.length));
   const mineSlots=slotsFor(myId,plan), sec=[3,5,10].includes(p&&p.timer)?p.timer:3;
@@ -2246,7 +2331,7 @@ function track(event,meta){
     if(/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:') return;
     let sid; try{ sid=sessionStorage.getItem('jepret-s'); if(!sid){ sid=Math.random().toString(36).slice(2,12)+Date.now().toString(36); sessionStorage.setItem('jepret-s',sid); } }catch(_){ sid='x'; }
     const body={event,session:sid,meta:meta||null};
-    if(event==='visit') body.meta={ref:(document.referrer?new URL(document.referrer).hostname:'langsung'),invited:new URLSearchParams(location.search).has('r'),mobile:/Mobi|Android|iPhone|iPad/.test(navigator.userAgent),standalone:matchMedia('(display-mode: standalone)').matches,v:'1.3'};
+    if(event==='visit') body.meta={ref:(document.referrer?new URL(document.referrer).hostname:'langsung'),invited:new URLSearchParams(location.search).has('r'),mobile:/Mobi|Android|iPhone|iPad/.test(navigator.userAgent),standalone:matchMedia('(display-mode: standalone)').matches,v:'1.4'};
     fetch(SUPA_URL+'/rest/v1/jepret_events',{method:'POST',keepalive:true,headers:{'apikey':SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(body)}).catch(()=>{});
   }catch(_){}
 }
@@ -2255,12 +2340,12 @@ function track(event,meta){
 chipGroup($('#timerChips'),[['3','3 detik'],['5','5 detik'],['10','10 detik']],st.timer,v=>{ st.timer=+v; pressIn('#timerChips',v); });
 chipGroup($('#modeChips'),[['auto','Beruntun otomatis'],['manual','Satu per satu']],st.mode,v=>{ st.mode=v; pressIn('#modeChips',v); });
 chipGroup($('#gSpeed'),[['80','Lambat'],['55','Sedang'],['35','Cepat']],st.gifSpeed,v=>{ st.gifSpeed=+v; pressIn('#gSpeed',v); });
-renderPresets(); renderCount(); renderFrames(); renderStickerGrid(); refreshShots(); applyLive(); updateGalCount();
+renderPresets(); renderCount(); renderFrames(); renderStickerGrid(); refreshShots(); applyLive(); updateGalCount(); reactBtns();
 (function(){ const c=new URLSearchParams(location.search).get('r'); if(c){ $('#roomCode').value=c.toUpperCase(); openSheet(); roomMsg('Kamu diundang ke ruang '+c.toUpperCase()+'. Isi nama, lalu tekan Gabung.'); $('#myName').focus(); } })();
 (function(){ try{ if(!sessionStorage.getItem('jepret-v')){ sessionStorage.setItem('jepret-v','1'); track('visit'); } }catch(_){ track('visit'); } })();
 if(document.fonts){
   Promise.all(['400 40px "Jua"','400 40px "Bungee"','700 40px "Caveat"','400 40px "Pacifico"','800 16px "Nunito"','700 40px "Gaegu"','400 40px "VT323"','400 20px "Press Start 2P"','900 40px "Playfair Display"'].map(f=>document.fonts.load(f))).then(()=>{
-    Object.keys(THUMB).forEach(k=>delete THUMB[k]); renderFrames(); renderStickerGrid();
+    Object.keys(THUMB).forEach(k=>delete THUMB[k]); renderFrames(); renderStickerGrid(); reactBtns();
     st.stickers.forEach(s=>{ if(typeof s.k==='object'&&s.k.type==='text') s.k.canvas=textCanvas(s.k.spec); });
     refreshShots(); if(st.screen==='decorate') compose();
   }).catch(()=>{});
