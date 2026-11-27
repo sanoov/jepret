@@ -1,0 +1,32 @@
+{
+  "name": "Jepret. Photobox online",
+  "short_name": "Jepret",
+  "description": "Photobox di browser: 4 jepretan jadi satu strip, tema, stiker, GIF, video Story, dan foto bareng teman dari HP masing-masing.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f3f1",
+  "theme_color": "#f4f3f1",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

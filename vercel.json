@@ -1,0 +1,28 @@
+{
+  "rewrites": [
+    {
+      "source": "/og.png",
+      "destination": "/api/img?n=og"
+    },
+    {
+      "source": "/icon-512.png",
+      "destination": "/api/img?n=icon512"
+    },
+    {
+      "source": "/icon-192.png",
+      "destination": "/api/img?n=icon192"
+    },
+    {
+      "source": "/apple-touch-icon.png",
+      "destination": "/api/img?n=apple"
+    },
+    {
+      "source": "/favicon-32.png",
+      "destination": "/api/img?n=fav32"
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/api/img?n=fav32"
+    }
+  ]
+}
