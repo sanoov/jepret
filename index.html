@@ -81,6 +81,19 @@
   .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:24px}
   .now{margin:0;color:var(--page-mute)}
   .now strong{color:var(--page-ink);font-family:var(--page-disp);font-weight:400;font-size:19px}
+  .hero{background:linear-gradient(135deg,#fff0f4,#ffe4ec);border-radius:28px;padding:22px clamp(16px,4vw,32px);margin:0 0 24px;position:relative}
+  .hero[hidden]{display:none}
+  .hero-close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.7)}
+  .hero-top{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:center}
+  @media (max-width:760px){.hero-top{grid-template-columns:1fr}.hero-close{top:10px;right:10px}}
+  .hero h2{margin:0 0 8px;font-size:clamp(24px,3.6vw,34px)}
+  .hero-sub{margin:0 0 14px;color:var(--page-mute);max-width:460px}
+  .hero-feats{display:grid;gap:9px;margin:0 0 18px;padding:0;list-style:none}
+  .hero-feats li{display:flex;gap:10px;align-items:flex-start;font-weight:800;font-size:14px;color:var(--page-ink)}
+  .hero-feats .ic{font-size:19px;line-height:1.25}
+  .hero-sample{display:grid;place-items:center;justify-items:center}
+  .hero-sample canvas{max-width:100%;max-height:260px;height:auto;border-radius:12px;box-shadow:0 12px 28px rgba(59,43,58,.2)}
+  .hero-sample span{margin-top:9px;font-size:12px;font-weight:800;color:var(--page-mute);text-align:center}
   .status{font-weight:700;font-size:14px;color:var(--page-mute);min-height:20px;margin:10px 0 0;text-align:center}
   .status.left{text-align:left}
   .status.err{color:#b4232f}
@@ -297,6 +310,25 @@
 
 <main>
   <section class="screen on" data-s="frame">
+    <div class="hero" id="hero" hidden>
+      <button type="button" class="round small hero-close" id="heroClose" aria-label="Tutup perkenalan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="hero-top">
+        <div>
+          <h2>Bikin strip foto photobox dalam hitungan menit</h2>
+          <p class="hero-sub">Jepret 1&ndash;4 foto, pilih frame dan tema, hias dengan stiker, lalu bagikan. Bisa sendirian, atau bareng teman dari HP masing-masing.</p>
+          <ul class="hero-feats">
+            <li><span class="ic" aria-hidden="true">📸</span><span>48+ frame dan 38 preset efek, dengan preview langsung di kamera</span></li>
+            <li><span class="ic" aria-hidden="true">👥</span><span>Foto bareng jarak jauh, hitungan mundur serentak dari HP masing-masing</span></li>
+            <li><span class="ic" aria-hidden="true">🎬</span><span>Jadi GIF, video Story, atau file siap cetak sekali tekan</span></li>
+          </ul>
+          <button class="btn primary" type="button" id="heroStart">Mulai jepret</button>
+        </div>
+        <div class="hero-sample">
+          <canvas id="heroSample" aria-label="Contoh hasil strip Jepret"></canvas>
+          <span>Contoh tampilan hasil, bukan foto sungguhan</span>
+        </div>
+      </div>
+    </div>
     <h2>Pilih frame dulu, baru bergaya</h2>
     <p class="lead">Pilih mau berapa foto, lalu pilih frame-nya. Keduanya bisa diganti lagi setelah foto diambil.</p>
     <div class="countRow"><span class="lbl">Jumlah foto</span><div class="chips" id="countChips"></div></div>
@@ -2729,7 +2761,27 @@ chipGroup($('#gSpeed'),[['80','Lambat'],['55','Sedang'],['35','Cepat']],st.gifSp
 loadMyFrames();
 chipGroup($('#chalChips'),[['0','Mati'],['1','Nyala']],'0',v=>{ st.chal=v==='1'; pressIn('#chalChips',v); });
 $('#liveRec').onchange=e=>{ st.liveRec=e.target.checked; };
+function heroPreview(){
+  const c=$('#heroSample'); if(!c) return;
+  const F=FRAMES.find(f=>f.id==='k-sakura')||FRAMES[0];
+  const o={count:2,frame:F,shots:SAMPLE,filter:F.filter,amt:1,caption:'bestie forever',showDate:true};
+  renderStrip(c,o);
+  const ctx=c.getContext('2d');
+  drawSticker(ctx,'heart',c.width-70,70,.6,-10);
+  drawSticker(ctx,'sparkle',64,c.height-130,.5,14);
+}
+function initHero(){
+  const hero=$('#hero'); if(!hero) return;
+  let seen=false; try{ seen=localStorage.getItem('jepret-hero-seen')==='1'; }catch(_){}
+  const skip=new URLSearchParams(location.search).has('r')||/^#f=/.test(location.hash||'');
+  if(seen||skip) return;
+  hero.hidden=false; heroPreview();
+  const dismiss=()=>{ hero.hidden=true; try{ localStorage.setItem('jepret-hero-seen','1'); }catch(_){} };
+  $('#heroClose').onclick=dismiss;
+  $('#heroStart').onclick=()=>{ dismiss(); $('#frameGrid').scrollIntoView({behavior:'smooth',block:'start'}); };
+}
 renderPresets(); renderCount(); renderFrames(); renderStickerGrid(); refreshShots(); applyLive(); updateGalCount(); reactBtns();
+initHero();
 handleFrameHash();
 (function(){ const c=new URLSearchParams(location.search).get('r'); if(c){ $('#roomCode').value=c.toUpperCase(); openSheet(); roomMsg('Kamu diundang ke ruang '+c.toUpperCase()+'. Isi nama, lalu tekan Gabung.'); $('#myName').focus(); } })();
 (function(){ try{ if(!sessionStorage.getItem('jepret-v')){ sessionStorage.setItem('jepret-v','1'); track('visit'); } }catch(_){ track('visit'); } })();
