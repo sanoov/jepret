@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jepret. — Photobox online, foto bareng teman dari HP masing-masing</title>
 <meta name="description" content="Photobox online gratis: 4 jepretan jadi satu strip dengan tema, stiker, GIF, dan video Story. Bisa foto bareng teman dari HP masing-masing, hitungan mundurnya barengan.">
-<link rel="canonical" href="https://jepret-taupe.vercel.app/">
+<link rel="canonical" href="https://jepretku.vercel.app/">
 <meta name="theme-color" content="#f4f3f1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jepret.">
 <meta property="og:locale" content="id_ID">
-<meta property="og:url" content="https://jepret-taupe.vercel.app/">
+<meta property="og:url" content="https://jepretku.vercel.app/">
 <meta property="og:title" content="Jepret. — Photobox online, foto bareng teman">
 <meta property="og:description" content="4 jepretan jadi satu strip, lengkap dengan tema, stiker, GIF, dan video Story. Bisa foto bareng dari HP masing-masing.">
-<meta property="og:image" content="https://jepret-taupe.vercel.app/og.png">
+<meta property="og:image" content="https://jepretku.vercel.app/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Jepret. — Photobox online, foto bareng teman">
 <meta name="twitter:description" content="4 jepretan jadi satu strip. Tema, stiker, GIF, video Story, dan foto bareng dari HP masing-masing.">
-<meta name="twitter:image" content="https://jepret-taupe.vercel.app/og.png">
+<meta name="twitter:image" content="https://jepretku.vercel.app/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -2339,7 +2339,7 @@ $('#waShare').onclick=()=>{ track('share_wa'); window.open('https://wa.me/?text=
 window.addEventListener('beforeunload',()=>{ if(room.ch) try{ room.ch.untrack(); }catch(_){} stopCam(); });
 
 /* ---------- galeri (IndexedDB, tersimpan di HP) ---------- */
-const SITE='https://jepret-taupe.vercel.app';
+const SITE='https://jepretku.vercel.app';
 const DB={p:null,
   open(){ if(this.p) return this.p; this.p=new Promise((res,rej)=>{ if(!window.indexedDB) return rej(new Error('noidb')); let r; try{ r=indexedDB.open('jepret',1); }catch(e){ return rej(e); }
     r.onupgradeneeded=()=>{ const s=r.result.createObjectStore('items',{keyPath:'id',autoIncrement:true}); s.createIndex('created','created'); };
